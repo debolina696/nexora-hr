@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    
+    <script src="app.bundle.min.js" defer></script>
+
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nexora HR - Nexora Technologies Portal</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="vendor/fa/all.min.css">
+    <link rel="stylesheet" href="app.css?v=5">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Nexora HR">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="shortcut icon" type="image/png" href="favicon.png">
+    <noscript></noscript>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+    
+    <div id="offlineBanner" class="hidden sticky top-0 z-[60] bg-amber-500 text-slate-900 px-4 py-2 text-center text-xs font-bold shadow-md transition-all flex items-center justify-center space-x-2">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Offline Mode: You are working offline. Data will sync when reconnected.</span>
+    </div>
+
+
+    
+    <nav class="bg-slate-900/95 backdrop-blur-md text-white shadow-xl sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center">
+            
+            <div class="flex items-center space-x-2.5">
+                
+                <div class="relative">
+                    <button id="navBellBtn" onclick="toggleNotificationDrawer()" class="relative p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white border border-white/20 shadow-sm flex items-center justify-center" title="Notifications">
+                        <i class="fa-solid fa-bell text-sm"></i>
+                        <span id="navBellBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] text-[10px] bg-rose-500 text-white font-black rounded-full flex items-center justify-center px-1 shadow-lg ring-2 ring-indigo-900 animate-pulse">0</span>
+                    </button>
+                    
+                    <div id="notificationDrawer" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-2xl shadow-2xl z-50 overflow-hidden text-slate-100">
+                        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-800/50">
+                            <span class="text-xs font-bold uppercase tracking-wider flex items-center space-x-2 text-sky-300">
+                                <i class="fa-solid fa-bell"></i><span>Notifications & Alerts</span>
+                            </span>
+                            <div class="flex items-center space-x-3">
+                                <button onclick="clearNotifications()" class="text-[11px] text-slate-400 hover:text-white transition font-medium">Clear All</button>
+                                <button onclick="toggleNotificationDrawer()" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition text-sm leading-none" title="Close Notifications">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="notificationList" class="max-h-72 overflow-y-auto divide-y divide-slate-800/60 text-xs">
+                            <div class="p-4 text-center text-slate-400 text-xs">No new notifications</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center border border-sky-400/40 shadow-md overflow-hidden p-0.5">
+                        <img id="navLogoImg" src="logo.png" alt="SMA Logo" class="w-full h-full object-contain rounded-full" />
+                    </div>
+                    <div>
+                        <span id="navBrandTitle" class="font-black text-lg tracking-wide block leading-tight text-white">Nexora HR</span>
+                        <span class="text-[10px] text-sky-300 tracking-wider uppercase font-bold">Nexora Technologies</span>
+                    </div>
+                </div>
+            
+            <div class="flex items-center space-x-2">
+                <button id="installAppBtn" onclick="openInstallModal()" class="text-xs font-bold bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl transition border border-emerald-400/30 flex items-center space-x-1.5 shadow-md">
+                    <i class="fa-solid fa-cloud-arrow-down"></i><span class="hidden sm:inline">Install</span><span>App</span>
+                </button>
+<div id="userInfo" class="hidden flex items-center space-x-3">
+                <div class="text-right hidden sm:block">
+                    <span id="userBadge" class="text-xs font-bold text-indigo-100 block"></span>
+                    <span class="text-[10px] text-sky-300">Active Session</span>
+                </div>
+                <button id="navDirectorResetBtn" onclick="openResetAttendanceModal()" class="hidden text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white px-3 py-2 rounded-xl transition border border-rose-400/30 flex items-center space-x-1.5 shadow-md shadow-rose-600/20" title="Director: Monthly Database Reset & Full Archive">
+                    <i class="fa-solid fa-database text-xs"></i><span class="hidden md:inline">Reset Monthly Data</span>
+                </button>
+                <button onclick="FB.changePassword()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl transition border border-white/15 flex items-center space-x-1.5 shadow-sm"><i class="fa-solid fa-key"></i><span class="hidden sm:inline">Password</span></button>
+                <button onclick="logout()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl transition border border-white/15 flex items-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+                </button>
+            </div>
+            </div>
+        </div>
+    </nav>
+
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        
+        <div id="mobileProtocolAlert" class="hidden glass p-4 rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 text-xs space-y-1">
+            <p class="font-bold"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1.5"></i> Notice for Mobile Usage:</p>
+            <p>Mobile browsers require web links (HTTPS) for full GPS & selfie camera access.</p>
+        </div>
+
+        
+        <div id="loginScreen" class="max-w-md mx-auto mt-6 sm:mt-16 glass p-6 sm:p-8 rounded-3xl shadow-2xl border border-white/40 dark:border-slate-800 backdrop-blur-xl">
+            <div class="text-center mb-6 sm:mb-8">
+                <div class="w-20 h-20 bg-white rounded-full mx-auto flex items-center justify-center shadow-xl shadow-sky-600/30 mb-3 border-2 border-sky-400/50 p-1 overflow-hidden">
+                    <img id="loginAppLogo" src="logo.png" alt="Smart Mind Academy" class="w-full h-full object-contain rounded-full" />
+                </div>
+                <h3 class="text-xs font-black text-sky-400 tracking-widest uppercase mb-1">Nexora Technologies</h3>
+                <h2 class="text-2xl font-black text-white">Welcome Back</h2>
+                <p class="text-xs text-slate-400 mt-1">Sign in to your workforce & attendance portal</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Username / ID</label>
+                    <input type="text" id="loginUsername" name="username" autocomplete="username" autocapitalize="none" required placeholder="Your full name (Director: email)" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-sm focus:ring-2 focus:ring-sky-500 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Password</label>
+                    <input type="password" id="loginPassword" name="password" autocomplete="current-password" required placeholder="Enter password" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 text-sm focus:ring-2 focus:ring-sky-500 outline-none transition">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-sky-600 to-blue-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-sky-600/20 text-sm tracking-wide">Sign In to Dashboard</button>
+            </form>
+            <div class="text-center mt-5 space-y-3">
+                <button type="button" onclick="document.getElementById('signupBox').classList.toggle('hidden')" class="text-xs font-bold text-sky-500 hover:underline">New employee? Request access</button>
+                <form id="signupBox" onsubmit="handleSignup(event)" class="hidden space-y-3 text-left">
+                    <input type="text" id="signupName" required placeholder="Your full name (this will be your username)" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none text-sm font-semibold">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">Send Request to Director</button>
+                    <p class="text-[11px] text-slate-500">After the Director approves you, sign in with your name and the starting password given by the Director. You will be asked to change it.</p>
+                </form>
+            </div>
+        </div>
+
+        
+        <div id="dashboardScreen" class="hidden space-y-6">
+
+            
+            <div id="dashboardTabs" class="flex space-x-2 sm:space-x-3 border-b border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto">
+                <button id="tabBtnPunch" onclick="switchTab('punch')" class="px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-slate-900 text-white shadow-md shadow-indigo-600/20 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-fingerprint"></i><span>Punch Attendance</span></button>
+                <button id="tabBtnLeaves" onclick="switchTab('leaves')" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-calendar-check"></i><span>Attendance & Leave Sheet</span></button>
+                <button id="tabBtnProfile" onclick="switchTab('profile')" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-user-tie text-sky-400"></i><span>Employee Profile</span></button>
+                <button id="tabBtnSalary" onclick="switchTab('salary')" class="hidden px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i><span>Salary & Payouts</span></button>
+                <button id="tabBtnDirector" onclick="switchTab('director')" class="hidden px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-file-excel text-emerald-600"></i><span>Director Master Records</span></button>
+                <button id="tabBtnEmployees" onclick="switchTab('employees')" class="hidden px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-users text-sky-500"></i><span>Employees</span></button>
+                <button id="tabBtnChat" onclick="switchTab('chat')" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 whitespace-nowrap flex items-center space-x-2"><i class="fa-solid fa-comments text-sky-400"></i><span>Messages</span></button>
+            </div>
+
+            
+            <div id="tabPunchView" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4 sm:space-y-5 lg:col-span-1">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-black text-slate-800 dark:text-white">Daily Punch Clock</h3>
+                        <span id="shiftStatus" class="text-xs px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-bold tracking-wide">Ready</span>
+                    </div>
+
+                    <div class="text-center py-4 bg-gradient-to-b from-indigo-50/50 to-indigo-100/30 dark:from-slate-800/50 dark:to-slate-900/50 rounded-2xl border border-indigo-100 dark:border-slate-700 shadow-inner">
+                        <div id="clockTime" class="text-3xl font-black text-sky-500 dark:text-sky-400 font-mono tracking-tight">00:00:00</div>
+                        <div id="clockDate" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">---</div>
+                    </div>
+
+                    <div class="text-xs bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50 p-3 rounded-2xl text-amber-900 dark:text-amber-300 space-y-1">
+                        <p><strong>In Window:</strong> 07:30 AM – 08:30 AM (Late after 08:30)</p>
+                        <p><strong>Out Window:</strong> 04:00 PM – 05:00 PM</p>
+                        <p class="text-sky-700 dark:text-sky-300 font-bold mt-1">Rule: Duration &lt; 5 hrs = Half Day</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Selfie Snapshot</label>
+                        <div class="relative bg-slate-900 rounded-2xl overflow-hidden aspect-video flex items-center justify-center border shadow-inner">
+                            <video id="webcam" autoplay playsinline webkit-playsinline muted class="w-full h-full object-cover hidden"></video>
+                            <canvas id="canvas" class="hidden"></canvas>
+                            <img id="selfiePreview" class="w-full h-full object-cover hidden" alt="Selfie Preview" />
+                            <div id="camPlaceholder" class="text-center text-slate-400 text-xs p-4">
+                                <i class="fa-solid fa-camera text-2xl mb-1.5 block text-sky-400"></i>
+                                Camera opens on punch
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs bg-slate-50 dark:bg-slate-900/50 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div class="flex items-center text-slate-700 dark:text-slate-300 font-bold">
+                            <i class="fa-solid fa-location-dot text-sky-400 mr-2"></i> Live GPS Location
+                        </div>
+                        <div id="gpsCoords" class="text-slate-500 font-mono text-[11px]">Location will be captured when you punch in or out.</div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label id="punchNoteLabel" for="punchNoteInput" class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Optional punch note</label>
+                        <textarea id="punchNoteInput" rows="2" maxlength="500" placeholder="Add a note for the director (optional)" class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 text-sm outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+                    </div>
+
+                    <button id="punchBtn" onclick="triggerPunch()" class="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-fingerprint text-lg"></i>
+                        <span id="punchBtnText">Punch In</span>
+                    </button>
+                </div>
+
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 lg:col-span-2 space-y-4">
+                    <h3 class="text-base font-black text-slate-800 dark:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-clock-rotate-left text-sky-500"></i><span>Today's & Recent Punch Logs</span>
+                    </h3>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
+                        <table class="w-full text-left border-collapse text-xs min-w-[760px]">
+                            <thead>
+                                <tr class="bg-slate-100/70 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-bold border-b dark:border-slate-700">
+                                    <th class="py-3 px-3.5">Date</th>
+                                    <th class="py-3 px-3.5">Punch In</th>
+                                    <th class="py-3 px-3.5">Punch Out</th>
+                                    <th class="py-3 px-3.5">Working Hrs</th>
+                                    <th class="py-3 px-3.5">Status</th>
+                                    <th class="py-3 px-3.5">In Location</th>
+                                    <th class="py-3 px-3.5">Out Location</th>
+                                    <th class="py-3 px-3.5">Notes</th>
+                                    <th class="py-3 px-3.5">Selfie</th>
+                                </tr>
+                            </thead>
+                            <tbody id="empTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="tabLeavesView" class="hidden space-y-6">
+                <div class="flex justify-end"><button type="button" onclick="exportLeaveSheetExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md"><i class="fa-solid fa-download mr-1.5"></i>Download Excel (attendance, leave, holidays)</button></div>
+                <div id="pendingLeavesCard" class="hidden glass p-5 sm:p-6 rounded-3xl shadow-xl border border-amber-200 dark:border-amber-900 space-y-3">
+                    <h3 class="text-base font-black text-amber-700 dark:text-amber-300"><i class="fa-solid fa-bell mr-2"></i>Pending Leave Requests</h3>
+                    <p class="text-xs text-slate-500">Approve = paid leave. Decline = unpaid leave. If the employee comes to work on that day anyway, it counts as a working day.</p>
+                    <div id="pendingLeavesList" class="space-y-2"></div>
+                </div>
+                <div id="leaveActivityCard" class="hidden glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-3">
+                    <h3 class="text-base font-black text-slate-800 dark:text-white"><i class="fa-solid fa-bell text-sky-500 mr-2"></i>Leave Notifications</h3>
+                    <div id="leaveActivityList" class="space-y-2"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="glass p-5 rounded-3xl shadow-lg border border-white/60 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="text-[11px] font-bold text-sky-500 dark:text-sky-400 uppercase tracking-wider">Worked Days Ratio</div>
+                        <div class="mt-2 flex items-baseline space-x-1.5">
+                            <span id="statPresentDays" class="text-3xl font-black text-slate-900 dark:text-white">0</span>
+                            <span class="text-xs font-bold text-slate-400">/ <span id="statTotalWorkDays">0</span> Working Days</span>
+                        </div>
+                        <div class="mt-3 w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                            <div id="workProgressBar" class="bg-slate-900 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 rounded-3xl shadow-lg border border-white/60 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Leaves Taken (Paid)</div>
+                        <div class="mt-2 flex items-baseline space-x-1.5">
+                            <span id="statFullLeaves" class="text-3xl font-black text-slate-900 dark:text-white">0</span>
+                            <span class="text-xs font-bold text-slate-400">Full Days</span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                            <span>Half Days: <strong id="statHalfDays" class="text-amber-600">0 Days</strong></span>
+                            <span class="bg-rose-50 dark:bg-rose-950/50 text-rose-600 px-2 py-0.5 rounded-md">Max 15 Paid</span>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 rounded-3xl shadow-lg border border-white/60 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Remaining Balance</div>
+                        <div class="mt-2 flex items-baseline space-x-1.5">
+                            <span id="statBalance" class="text-3xl font-black text-emerald-600">15.0</span>
+                            <span class="text-xs font-bold text-slate-400">/ 15 Paid Days</span>
+                        </div>
+                        <div class="mt-3 w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                            <div id="balanceProgressBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 rounded-3xl shadow-lg border border-white/60 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">Unpaid Leave Accrued</div>
+                        <div class="mt-2 flex items-baseline space-x-1.5">
+                            <span id="statUnpaidLeaves" class="text-3xl font-black text-purple-600">0.0</span>
+                            <span class="text-xs font-bold text-slate-400">Days</span>
+                        </div>
+                        <div class="mt-3 text-[11px] font-semibold text-slate-500">
+                            <span>Status: <strong id="unpaidStatusText" class="text-emerald-600">All Leaves Paid</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                    <h3 class="font-black text-base text-slate-800 dark:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-calendar-plus text-sky-500"></i><span>Apply for Leave / Half Day</span>
+                    </h3>
+                    <form onsubmit="handleApplyLeave(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Leave Date</label>
+                            <input type="date" id="leaveDate" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Leave Type</label>
+                            <select id="leaveType" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                                <option value="FULL">Full Day Leave (1.0 Day)</option>
+                                <option value="HALF">Half Day Leave (0.5 Day)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Reason</label>
+                            <input type="text" id="leaveReason" placeholder="Personal work / Health" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none focus:ring-2 focus:ring-sky-500">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-950 text-white font-bold py-3 rounded-xl text-xs transition shadow-lg shadow-sky-600/20 tracking-wide">Submit Request</button>
+                        </div>
+                    </form>
+                </div>
+
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-center">
+                        <div id="empFilterContainer">
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Employee Filter</label>
+                            <select id="sheetEmpSelect" onchange="renderLeaveSheet()" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                                <option value="Employee A">Employee A</option>
+                                <option value="Employee B">Employee B</option>
+                                <option value="Employee C">Employee C</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Month Selector</label>
+                            <input type="month" id="sheetMonth" min="2024-01" max="2036-12" onchange="renderLeaveSheet()" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Holiday Filter</label>
+                            <select id="sheetCategorySelect" onchange="renderLeaveSheet()" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                                <option value="ALL">All Categories</option>
+                                <option value="NATIONAL">National Holiday</option>
+                                <option value="REGIONAL">Regional Holiday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">View Mode</label>
+                            <select id="sheetYearlyToggle" onchange="renderLeaveSheet()" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                                <option value="month">Monthly View (Scrollable)</option>
+                                <option value="year">Full Year Log (Selected Year)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Location Search</label>
+                            <input type="text" id="sheetLocationFilter" onkeyup="renderLeaveSheet()" placeholder="e.g. Mumbai" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                        </div>
+                    </div>
+
+                    <div class="overflow-y-auto max-h-[450px] sm:max-h-[500px] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-inner bg-white/40 dark:bg-slate-900/40">
+                        <table class="w-full text-left border-collapse text-xs min-w-[920px]">
+                            <thead class="sticky top-0 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md z-10 text-slate-700 dark:text-slate-200 font-bold border-b dark:border-slate-700">
+                                <tr>
+                                    <th class="py-3 px-3.5">Date</th>
+                                    <th class="py-3 px-3.5">Day</th>
+                                    <th class="py-3 px-3.5">Employee</th>
+                                    <th class="py-3 px-3.5">Day Status</th>
+                                    <th class="py-3 px-3.5">Working Hours</th>
+                                    <th class="py-3 px-3.5">Punch In Location</th>
+                                    <th class="py-3 px-3.5">Punch Out Location</th>
+                                    <th class="py-3 px-3.5">Notes</th>
+                                    <th class="py-3 px-3.5">Leave Paid / Unpaid</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveSheetBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="tabProfileView" class="hidden space-y-6">
+                <div class="glass p-5 sm:p-8 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b pb-4 dark:border-slate-700">
+                        <div>
+                            <h3 class="text-xl font-black text-slate-900 dark:text-white flex items-center space-x-2">
+                                <i class="fa-solid fa-id-card text-sky-500"></i><span>Employee Profile & Record</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1">Manage personal employment details, salary history, bank info, and profile picture.</p>
+                        </div>
+                        <div id="profileSelectorWrapper" class="hidden">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Director: View Employee</label>
+                            <select id="profileDirectorSelect" onchange="renderProfileTab()" class="w-full sm:w-56 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold">
+                                <option value="Employee A">Employee A</option>
+                                <option value="Employee B">Employee B</option>
+                                <option value="Employee C">Employee C</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <form onsubmit="saveEmployeeProfile(event)" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="flex flex-col items-center justify-center space-y-4 bg-slate-50/70 dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-700">
+                            <div class="relative w-32 h-32 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 border-2 border-slate-800 shadow-md flex items-center justify-center">
+                                <img id="profilePhotoDisplay" class="w-full h-full object-cover hidden" alt="Profile Photo" />
+                                <div id="profilePhotoPlaceholder" class="text-slate-400 text-center text-xs p-2">
+                                    <i class="fa-solid fa-user text-3xl mb-1 block text-sky-400"></i>
+                                    No Photo
+                                </div>
+                            </div>
+                            <div class="w-full text-center">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Upload Profile Photo</label>
+                                <input type="file" id="profilePhotoInput" accept="image/*" onchange="previewProfilePhoto(event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-indigo-100 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Full Name</label>
+                                <input type="text" id="profFullName" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Designation / Role</label>
+                                <input type="text" id="profDesignation" required placeholder="e.g. MIS Analyst / Operations" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Joining Date</label>
+                                <input type="date" id="profJoiningDate" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Joining Salary (₹ INR)</label>
+                                <input type="number" id="profJoiningSalary" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Current Salary (₹ INR)</label>
+                                <input type="number" id="profCurrentSalary" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Bank Account Details</label>
+                                <input type="text" id="profBankDetails" required placeholder="Bank Name & Account Number" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold flex items-center justify-between">
+                                    <span class="flex items-center space-x-1.5"><i class="fa-solid fa-envelope text-sky-400"></i><span>Email Address</span></span>
+                                    <span class="text-[10px] text-slate-400 lowercase font-normal">official / personal</span>
+                                </label>
+                                <input type="email" id="profEmail" placeholder="e.g. employee@company.com" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/70 outline-none font-semibold text-slate-800 dark:text-slate-100 focus:border-sky-500 focus:ring-1 focus:ring-sky-500">
+                            </div>
+
+                            <div class="sm:col-span-2 pt-2">
+                                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-950 text-white font-bold py-3.5 rounded-xl text-xs transition shadow-lg shadow-sky-600/20 tracking-wide">
+                                    Save Profile Details
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            
+            <div id="tabSalaryView" class="hidden space-y-6">
+                
+                <div id="employeeSalarySection" class="hidden space-y-6">
+                    <div class="glass p-6 sm:p-8 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-6">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b pb-4 dark:border-slate-700">
+                            <div>
+                                <h3 class="text-xl font-black text-slate-900 dark:text-white"><i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-2"></i>My Monthly Salary Statement</h3>
+                                <p class="text-xs text-slate-500 mt-1">Gross salary, system-calculated salary, Director's adjustments and your Final Net Salary Payable.</p>
+                            </div>
+                            <div class="flex flex-wrap items-end gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Statement Month</label>
+                                    <input type="month" id="empSalaryMonth" onchange="renderEmployeeSalaryTab()" class="text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Year (History & Quarters)</label>
+                                    <select id="empSalaryYear" onchange="renderEmployeeSalaryTab()" class="w-24 text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option><option value="2036">2036</option></select>
+                                </div>
+                                <button type="button" onclick="exportEmployeeSalaryExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-download"></i><span>Download Excel</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="empSalaryDetailsCard" class="space-y-4">
+                            
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800 dark:text-white"><i class="fa-solid fa-chart-pie text-sky-500 mr-2"></i>Quarter-wise Summary</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-100/70 dark:bg-slate-800/70 font-bold text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Quarter</th>
+                                        <th class="py-2.5 px-3">Gross Salary</th>
+                                        <th class="py-2.5 px-3">Attendance Deduction</th>
+                                        <th class="py-2.5 px-3">Unpaid Leave Deduction</th>
+                                        <th class="py-2.5 px-3">System-Calculated</th>
+                                        <th class="py-2.5 px-3">Director's Bonus</th>
+                                        <th class="py-2.5 px-3">Director's Deduction</th>
+                                        <th class="py-2.5 px-3">Final Net Payable</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="empSalaryQuarterBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800 dark:text-white"><i class="fa-solid fa-clock-rotate-left text-sky-500 mr-2"></i>Year-wise Salary History</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-100/70 dark:bg-slate-800/70 font-bold text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Month</th>
+                                        <th class="py-2.5 px-3">Gross Salary</th>
+                                        <th class="py-2.5 px-3">Attendance Deduction</th>
+                                        <th class="py-2.5 px-3">Unpaid Leave Deduction</th>
+                                        <th class="py-2.5 px-3">System-Calculated</th>
+                                        <th class="py-2.5 px-3">Director's Bonus</th>
+                                        <th class="py-2.5 px-3">Director's Deduction</th>
+                                        <th class="py-2.5 px-3">Remarks</th>
+                                        <th class="py-2.5 px-3">Final Net Payable</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="empSalaryHistoryBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                                <tfoot id="empSalaryHistoryFoot" class="bg-slate-100/70 dark:bg-slate-800/70 font-bold"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div id="directorSalarySection" class="hidden space-y-6">
+                    <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                        <h3 class="text-xl font-black text-sky-500 dark:text-sky-400 flex items-center space-x-2">
+                            <i class="fa-solid fa-calculator"></i><span>Employee Salary Statements</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Gross Monthly Salary is each employee's Current Salary from the Profile tab. System-Calculated Salary = Gross - Attendance Deduction - Unpaid Leave Deduction. Final Net Salary Payable = System-Calculated Salary + Director's Bonus - Director's Deduction.</p>
+
+                        <div class="flex flex-wrap items-end gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Employee</label>
+                                <select id="dirSalEmp" onchange="renderDirectorSalary()" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                                    <option value="ALL">All Employees</option>
+                                    <option value="Employee A">Employee A</option>
+                                    <option value="Employee B">Employee B</option>
+                                    <option value="Employee C">Employee C</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">View</label>
+                                <select id="dirSalView" onchange="renderDirectorSalary()" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                                    <option value="MONTH" selected>Month</option>
+                                    <option value="QUARTER">Quarter</option>
+                                    <option value="YEAR">Full Year</option>
+                                </select>
+                            </div>
+                            <div id="dirSalMonthWrap">
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Month</label>
+                                <input type="month" id="dirSalMonth" onchange="renderDirectorSalary()" class="text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                            </div>
+                            <div id="dirSalQuarterWrap" class="hidden">
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Quarter</label>
+                                <select id="dirSalQuarter" onchange="renderDirectorSalary()" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                                    <option value="Q1">Q1 (Jan - Mar)</option>
+                                    <option value="Q2">Q2 (Apr - Jun)</option>
+                                    <option value="Q3">Q3 (Jul - Sep)</option>
+                                    <option value="Q4">Q4 (Oct - Dec)</option>
+                                </select>
+                            </div>
+                            <div id="dirSalYearWrap" class="hidden">
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Year</label>
+                                <select id="dirSalYear" onchange="renderDirectorSalary()" class="w-24 text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option><option value="2035">2035</option><option value="2036">2036</option></select>
+                            </div>
+                            <button type="button" onclick="exportDirectorSalaryExcel()" class="bg-slate-900 hover:bg-slate-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center space-x-1.5">
+                                <i class="fa-solid fa-download"></i><span>Download Excel</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-100/70 dark:bg-slate-800/70 font-bold text-slate-600 dark:text-slate-300">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Employee</th>
+                                        <th class="py-2.5 px-3">Month</th>
+                                        <th class="py-2.5 px-3">Gross Monthly Salary</th>
+                                        <th class="py-2.5 px-3">Attendance Deduction</th>
+                                        <th class="py-2.5 px-3">Unpaid Leave Deduction</th>
+                                        <th class="py-2.5 px-3">System-Calculated Salary</th>
+                                        <th class="py-2.5 px-3">Director's Bonus</th>
+                                        <th class="py-2.5 px-3">Director's Deduction</th>
+                                        <th class="py-2.5 px-3">Adjustment Remarks</th>
+                                        <th class="py-2.5 px-3">Final Net Salary Payable</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dirSalaryBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                                <tfoot id="dirSalaryFoot" class="bg-slate-100/70 dark:bg-slate-800/70 font-bold"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    
+                    <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800 dark:text-white"><i class="fa-solid fa-money-bill-transfer text-emerald-600 mr-2"></i>Director's Adjustment (Bonus / Deduction)</h4>
+                        <form onsubmit="handleSavePayout(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Month</label>
+                                <input type="month" id="payoutMonth" required onchange="updatePayoutPreview()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Employee</label>
+                                <select id="payoutEmp" onchange="updatePayoutPreview()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                                    <option value="Employee A">Employee A</option>
+                                    <option value="Employee B">Employee B</option>
+                                    <option value="Employee C">Employee C</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Bonus (+ ₹)</label>
+                                <input type="number" id="payoutBonus" min="0" step="any" value="0" oninput="updatePayoutPreview()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Deduction (- ₹)</label>
+                                <input type="number" id="payoutDeduction" min="0" step="any" value="0" oninput="updatePayoutPreview()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Adjustment Remarks</label>
+                                <input type="text" id="payoutNotes" placeholder="e.g. Performance bonus" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Save Adjustment</button>
+                            </div>
+                        </form>
+                        <p id="payoutPreview" class="text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="tabEmployeesView" class="hidden space-y-6">
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-3">
+                    <h3 class="text-xl font-black text-sky-500 dark:text-sky-400"><i class="fa-solid fa-location-crosshairs mr-2"></i>Office Location & Employee Limit</h3>
+                    <p class="text-xs text-slate-500">Employees can punch in and out only inside the allowed distance from the office location. Stand in the office, tap "Use my current location", then Save. Only this many active employees can use the app.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        <input type="number" step="any" id="officeLat" placeholder="Latitude" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <input type="number" step="any" id="officeLng" placeholder="Longitude" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <input type="number" min="5" step="1" id="officeRadius" placeholder="Allowed distance (m)" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <input type="number" min="1" step="1" id="officeMax" placeholder="Max employees" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <button type="button" onclick="useMyLocationAsOffice()" class="col-span-2 sm:col-span-1 bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs rounded-xl py-2.5">Use my current location</button>
+                    </div>
+                    <button type="button" onclick="saveOfficeSettings()" class="w-full bg-slate-900 hover:bg-slate-950 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Save Office Settings</button>
+                    <p id="officeStatus" class="text-xs font-semibold text-slate-600 dark:text-slate-300"></p>
+                </div>
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                    <h3 class="text-xl font-black text-sky-500 dark:text-sky-400"><i class="fa-solid fa-users mr-2"></i>Employee Access & Approvals</h3>
+                    <p class="text-xs text-slate-500">Approve sign-up requests, add employees directly, or block access. Blocking keeps all attendance and salary history. New logins start with the default password and are asked to change it.</p>
+                    <form onsubmit="handleAddEmployee(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                        <input type="text" id="newEmpName" required placeholder="Full name" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold sm:col-span-2">
+                        <input type="text" id="newEmpDesignation" placeholder="Designation" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <input type="date" id="newEmpJoining" required title="Joining date" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <input type="number" id="newEmpSalary" required min="0" placeholder="Monthly salary (₹ INR)" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold">
+                        <input type="text" id="newEmpPassword" required minlength="6" autocomplete="off" placeholder="Starting password (min 6 characters)" class="text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold sm:col-span-5">
+                        <button type="submit" class="sm:col-span-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-md">Add Employee</button>
+                    </form>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-100/70 dark:bg-slate-800/70 font-bold text-slate-600 dark:text-slate-300"><tr><th class="p-3">Name</th><th class="p-3">Status</th><th class="p-3">Action</th></tr></thead>
+                            <tbody id="employeesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="tabDirectorView" class="hidden space-y-6">
+                
+                <!-- Director Quick Maintenance & Cloud Reset Card -->
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-rose-500/30 bg-gradient-to-r from-rose-950/20 via-slate-900/60 to-slate-900/40 relative overflow-hidden">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center space-x-2 text-rose-400 text-xs font-bold uppercase tracking-wider bg-rose-500/10 px-3 py-1 rounded-full border border-rose-500/20">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>Director Maintenance & Cloud Storage Management</span>
+                            </div>
+                            <h3 class="text-lg font-black text-white pt-1 flex items-center space-x-2">
+                                <span>Monthly Archive & Firestore Reset</span>
+                            </h3>
+                            <p class="text-xs text-slate-300 max-w-2xl leading-relaxed">
+                                Archives all data (Attendance, Profiles, Salary Payouts, Leave Applications) into a multi-sheet Master Excel file before wiping old punch records from Firebase to keep your quota 100% free indefinitely.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="downloadMasterDataArchive('Nexora_HR_Master_Backup_' + new Date().toISOString().slice(0,10))" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center space-x-2 shadow-lg shadow-emerald-900/30">
+                                <i class="fa-solid fa-file-excel"></i>
+                                <span>Backup All To Excel (4 Sheets)</span>
+                            </button>
+                            <button type="button" onclick="openResetAttendanceModal()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center space-x-2 shadow-lg shadow-rose-900/30">
+                                <i class="fa-solid fa-trash-can-arrow-up"></i>
+                                <span>Reset & Archive Records</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-black text-slate-800 dark:text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-chart-pie text-sky-500"></i><span>Filtered Performance Summary</span>
+                        </h3>
+                        <span id="directorFilteredEmpBadge" class="text-xs bg-sky-50 dark:bg-indigo-950 text-sky-500 px-3 py-1 rounded-xl font-bold border border-indigo-200 dark:border-indigo-800">All Employees</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-1">
+                        <div class="bg-white/70 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">Filtered Records</div>
+                            <div id="dirKpiRecords" class="text-2xl font-black text-sky-500 mt-1">0</div>
+                        </div>
+                        <div class="bg-white/70 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">Present Days</div>
+                            <div id="dirKpiPresent" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+                        </div>
+                        <div class="bg-white/70 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">Half Days</div>
+                            <div id="dirKpiHalf" class="text-2xl font-black text-amber-600 mt-1">0</div>
+                        </div>
+                        <div class="bg-white/70 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 text-center shadow-sm">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase">Leaves / Absents</div>
+                            <div id="dirKpiLeaves" class="text-2xl font-black text-rose-600 mt-1">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl font-black text-sky-500 dark:text-sky-400 flex items-center space-x-2">
+                                <i class="fa-solid fa-lock text-rose-500"></i><span>Master Attendance Records & Reset Tool</span>
+                            </h3>
+                            <p class="text-xs text-slate-500">Export filtered records or reset demo data.</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            
+                            <button onclick="exportDirectorExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-3 rounded-xl transition flex items-center space-x-2 shadow-md shadow-emerald-600/25">
+                                <i class="fa-solid fa-file-excel text-base"></i>
+                                <span>Download Attendance Excel / CSV</span>
+                            </button>
+                            <button type="button" onclick="openResetAttendanceModal()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold px-4 py-3 rounded-xl transition flex items-center space-x-2 shadow-md shadow-rose-600/25">
+                                <i class="fa-solid fa-trash-can-arrow-up text-base"></i>
+                                <span>Reset & Archive Records</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 pt-4 border-t dark:border-slate-800">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Employee Filter</label>
+                            <select id="dirFilterEmp" onchange="renderDirectorTable()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                                <option value="ALL">All Employees</option>
+                                <option value="Employee A">Employee A</option>
+                                <option value="Employee B">Employee B</option>
+                                <option value="Employee C">Employee C</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Month / Year</label>
+                            <input type="month" id="dirFilterMonth" min="2024-01" max="2036-12" onchange="renderDirectorTable()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Status Filter</label>
+                            <select id="dirFilterStatus" onchange="renderDirectorTable()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                                <option value="ALL">All Statuses</option>
+                                <option value="Present">Present</option>
+                                <option value="Late In">Late In</option>
+                                <option value="Half Day (< 5 hrs)">Half Day (< 5 hrs)</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Sunday">Sunday</option>
+                                <option value="Saturday">Saturday</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">From Date</label>
+                            <input type="date" id="dirFilterFrom" onchange="renderDirectorTable()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">To Date</label>
+                            <input type="date" id="dirFilterTo" onchange="renderDirectorTable()" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Location Search</label>
+                            <input type="text" id="dirFilterLoc" onkeyup="renderDirectorTable()" placeholder="e.g. Mumbai" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 outline-none font-semibold">
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-black text-sky-500 dark:text-sky-400 flex items-center space-x-2">
+                            <i class="fa-solid fa-calendar-days"></i><span>Regional Holiday Manager</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">Only the Director can add or remove year-specific regional holidays. Saved holidays will appear in the attendance sheet and Director CSV export.</p>
+                    </div>
+                    <form onsubmit="handleAddRegionalHoliday(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="regionalHolidayDate" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Holiday Date</label>
+                            <input type="date" id="regionalHolidayDate" required class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 outline-none">
+                        </div>
+                        <div>
+                            <label for="regionalHolidayName" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 font-bold">Holiday Name</label>
+                            <input type="text" id="regionalHolidayName" maxlength="100" required placeholder="e.g. Local Festival Day" class="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 outline-none">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-950 text-white font-bold py-3 rounded-xl text-xs shadow-md">
+                                <i class="fa-solid fa-plus mr-1"></i> Add Regional Holiday
+                            </button>
+                        </div>
+                    </form>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                        <table class="w-full text-left text-xs min-w-[420px]">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                                <tr>
+                                    <th class="p-3">Date</th>
+                                    <th class="p-3">Day</th>
+                                    <th class="p-3">Holiday Name</th>
+                                    <th class="p-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="regionalHolidayBody" class="divide-y divide-slate-200 dark:divide-slate-700">
+                                <tr><td colspan="4" class="p-4 text-center text-slate-500">No regional holidays added.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-[11px] text-amber-700 dark:text-amber-300">Note: In this current HTML-only version, regional holidays are saved in this browser. They will synchronize across employee devices after the shared database is connected.</p>
+                </div>
+
+                
+                <div class="glass p-5 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800">
+                    <div class="overflow-x-auto max-h-[500px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40">
+                        <table class="w-full text-left border-collapse text-xs min-w-[850px]">
+                            <thead class="sticky top-0 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md z-10 text-slate-700 dark:text-slate-200 font-bold border-b dark:border-slate-700">
+                                <tr>
+                                    <th class="py-3 px-3.5">Employee</th>
+                                    <th class="py-3 px-3.5">Date</th>
+                                    <th class="py-3 px-3.5">Punch In</th>
+                                    <th class="py-3 px-3.5">Punch Out</th>
+                                    <th class="py-3 px-3.5">Working Hrs</th>
+                                    <th class="py-3 px-3.5">Status</th>
+                                    <th class="py-3 px-3.5">Punch In Location</th>
+                                    <th class="py-3 px-3.5">Punch Out Location</th>
+                                    <th class="py-3 px-3.5">Notes</th>
+                                    <th class="py-3 px-3.5">Selfie</th>
+                                </tr>
+                            </thead>
+                            <tbody id="directorTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="tabChatView" class="hidden glass p-4 sm:p-6 rounded-3xl shadow-xl border border-white/50 dark:border-slate-800 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-black text-slate-800 dark:text-white"><i class="fa-solid fa-comments text-sky-500 mr-2"></i>Employee–Director Messages</h3>
+                        <p class="text-xs text-slate-500 mt-1">Private conversation between the selected employee and the director.</p>
+                    </div>
+                    <div id="chatEmployeePickerWrap" class="hidden">
+                        <label for="chatEmployeePicker" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Select employee</label>
+                        <select id="chatEmployeePicker" onchange="renderChat()" class="w-full sm:w-56 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold">
+                            <option value="Employee A">Employee A</option>
+                            <option value="Employee B">Employee B</option>
+                            <option value="Employee C">Employee C</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-3 sm:p-4">
+                    <div id="chatConversation" class="h-72 sm:h-96 overflow-y-auto space-y-3 pr-1" aria-live="polite">
+                        <p class="text-center text-xs text-slate-500 py-10">No messages yet. Start the conversation below.</p>
+                    </div>
+                </div>
+                <form onsubmit="sendChatMessage(event)" class="flex flex-col sm:flex-row gap-2">
+                    <textarea id="chatMessageInput" rows="2" maxlength="2000" required placeholder="Write a message…" class="flex-1 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500 resize-y"></textarea>
+                    <button type="submit" class="sm:self-end px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-950 text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-paper-plane mr-2"></i>Send</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    
+    
+    
+    
+    <script type="module" src="firebase.bundle.min.js?v=6.0.2"></script>
+
+    
+    <div id="installModal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 relative animate-in fade-in zoom-in duration-200">
+            <button onclick="closeInstallModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center space-x-4 mb-6">
+                <img src="icon-192.png" alt="Nexora HR" class="w-16 h-16 rounded-2xl shadow-md border border-indigo-100 dark:border-indigo-900/50">
+                <div>
+                    <h3 class="text-xl font-black text-slate-900 dark:text-white">Install Nexora HR App</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Full-screen access on Android, iOS, Windows, Mac</p>
+                </div>
+            </div>
+
+            
+            <div id="nativePromptSection" class="mb-6 hidden">
+                <button id="directInstallBtn" onclick="executeNativeInstall()" class="w-full py-3.5 px-5 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-extrabold rounded-2xl shadow-lg shadow-sky-600/20 transition flex items-center justify-center space-x-2 text-sm">
+                    <i class="fa-solid fa-download text-base"></i>
+                    <span>Add to Home Screen / Desktop</span>
+                </button>
+                <div class="relative my-5 text-center">
+                    <hr class="border-slate-200 dark:border-slate-800">
+                    <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-slate-900 px-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Or follow platform steps</span>
+                </div>
+            </div>
+
+            
+            <div class="space-y-4 text-xs">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+                        <i class="fa-brands fa-android"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900 dark:text-white mb-0.5">Android (Chrome, Edge, Samsung Internet)</div>
+                        <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Tap menu (<b><i class="fa-solid fa-ellipsis-vertical"></i></b> 3 dots) at the top right &rarr; select <b>"Install app"</b> or <b>"Add to Home screen"</b>.</p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+                        <i class="fa-brands fa-apple"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900 dark:text-white mb-0.5">iPhone & iPad (Safari)</div>
+                        <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Tap the <b>Share icon</b> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) in the bottom toolbar &rarr; scroll down &rarr; tap <b>"Add to Home Screen"</b> &rarr; tap <b>"Add"</b>.</p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-xl bg-sky-600/10 text-sky-500 dark:text-sky-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+                        <i class="fa-brands fa-windows"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900 dark:text-white mb-0.5">Windows, Mac & Linux Desktop</div>
+                        <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Click the <b>App Install icon</b> in the URL address bar or click browser settings &rarr; <b>Apps</b> &rarr; <b>"Install Nexora HR"</b>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button onclick="closeInstallModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-xs transition">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="pwa.bundle.min.js" defer></script>
+
+<div id="saiToastContainer" class="fixed top-4 right-4 z-[99999] space-y-2.5 pointer-events-none max-w-sm w-full px-3"></div>
+    <script src="sai-enhancements.min.js?v=6.0.1" defer></script>
+</body>
+</html>
